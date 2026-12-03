@@ -30,36 +30,37 @@ export default function Layout() {
           <div className="collapse navbar-collapse" id="mainNav">
             <ul className="navbar-nav me-auto">
               <li className="nav-item">
-                <NavLink className="nav-link" to="/" end>
-                  Dashboard
-                </NavLink>
+                <NavLink className="nav-link" to="/dashboard" end>Dashboard</NavLink>
               </li>
-
               <li className="nav-item">
-                <NavLink className="nav-link" to="/members">
-                  Members
-                </NavLink>
+                <NavLink className="nav-link" to="/members">Members</NavLink>
               </li>
-
               <li className="nav-item">
-                <NavLink className="nav-link" to="/tithes">
-                  Tithes
-                </NavLink>
+                <NavLink className="nav-link" to="/groups">Groups</NavLink>
               </li>
-
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/tithes">Tithes</NavLink>
+              </li>
               {isAdmin && (
-                <li className="nav-item">
-                  <NavLink className="nav-link" to="/admin">
-                    Admin
-                  </NavLink>
-                </li>
+                <>
+                  <li className="nav-item">
+                    <NavLink className="nav-link" to="/reports">Reports</NavLink>
+                  </li>
+                  <li className="nav-item">
+                    <NavLink className="nav-link" to="/admin">Admin</NavLink>
+                  </li>
+                </>
               )}
             </ul>
 
             <div className="d-flex align-items-center gap-3 text-white">
               <small>
                 {profile?.full_name || session?.user?.email}
-                {isAdmin && <span className="badge bg-light text-primary ms-2">Admin</span>}
+                {isAdmin ? (
+                  <span className="badge ms-2" style={{ background: '#D4A017', color: '#1E1B4B' }}>Admin</span>
+                ) : (
+                  <span className="badge bg-light text-primary ms-2">Member</span>
+                )}
               </small>
               <button className="btn btn-outline-light btn-sm" onClick={handleSignOut}>
                 Sign out
@@ -69,7 +70,7 @@ export default function Layout() {
         </div>
       </nav>
 
-      <main className="container py-4">
+      <main className="container py-4" style={{ maxWidth: 1140 }}>
         <Outlet />
       </main>
     </>

@@ -3,13 +3,13 @@ import { supabase } from '../lib/supabaseClient' // change this if your file in 
 
 const PAGE_SIZE = 10
 const HISTORY_LIMIT = 200
-const COLUMNS = 'member_id, member_number, full_name, phone, email, gender, address, date_joined, status'
+const COLUMNS = 'member_id, member_number, full_name, phone, email, gender, address, date_joined, status, group_id, member_groups(name)'
 
 const today = () => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
-const emptyForm = () => ({ full_name: '', phone: '', email: '', gender: '', address: '', date_joined: today() })
+const emptyForm = () => ({ full_name: '', phone: '', email: '', gender: '', address: '', date_joined: today(), group_id: '' })
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 // '2026-11-26' -> '26 Nov 2026' (no Date object, so no timezone shifting)
@@ -26,6 +26,7 @@ function validate(f) {
   if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) e.email = 'Enter a valid email address.'
   if (f.phone && !/^[+\d][\d\s-]{6,}$/.test(f.phone)) e.phone = 'Enter a valid phone number.'
   if (!f.date_joined) e.date_joined = 'Pick the date the member joined.'
+  if (!f.group_id) e.group_id = 'Select a group.'
   return e
 }
 
@@ -75,6 +76,7 @@ export default function Members() {
   const [errors, setErrors] = useState({})
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [groups, setGroups] = useState([])
 
   // Deactivation reason panel
   const [deactivating, setDeactivating] = useState(null) // null | member row
@@ -91,6 +93,17 @@ export default function Members() {
     const t = setTimeout(() => { setQuery(search.trim()); setPage(0) }, 300)
     return () => clearTimeout(t)
   }, [search])
+
+  useEffect(() => {
+    async function loadGroups() {
+      const { data, error } = await supabase
+        .from('member_groups')
+        .select('id, name')
+        .order('name')
+      if (!error) setGroups(data)
+    }
+    loadGroups()
+  }, [])
 
   const load = useCallback(async () => {
     let req = supabase.from('members').select(COLUMNS, { count: 'exact' }).order('full_name')
@@ -111,6 +124,7 @@ export default function Members() {
     setForm({
       full_name: m.full_name || '', phone: m.phone || '', email: m.email || '',
       gender: m.gender || '', address: m.address || '', date_joined: m.date_joined || today(),
+      group_id: m.group_id || '',
     })
     setErrors({}); setSaveError(''); setDeactivating(null); setEditing(m.member_id)
   }
@@ -125,6 +139,7 @@ export default function Members() {
     const payload = {
       full_name: form.full_name.trim(), phone: form.phone.trim() || null, email: form.email.trim() || null,
       gender: form.gender || null, address: form.address.trim() || null, date_joined: form.date_joined,
+      group_id: form.group_id || null,
     }
     const { error } = editing === 'new'
       ? await supabase.from('members').insert({ ...payload, status: 'Active' })
@@ -242,6 +257,16 @@ export default function Members() {
                 <input id="date_joined" name="date_joined" type="date" className={'form-control' + (errors.date_joined ? ' is-invalid' : '')} value={form.date_joined} onChange={change} />
                 <div className="invalid-feedback">{errors.date_joined}</div>
               </div>
+              <div className="col-md-3">
+                <label className="form-label" htmlFor="group_id">Group</label>
+                <select id="group_id" name="group_id" className={'form-select' + (errors.group_id ? ' is-invalid' : '')} value={form.group_id} onChange={change}>
+                  <option value="">Select group</option>
+                  {groups.map((group) => (
+                    <option key={group.id} value={group.id}>{group.name}</option>
+                  ))}
+                </select>
+                <div className="invalid-feedback">{errors.group_id}</div>
+              </div>
               <div className="col-12">
                 <label className="form-label" htmlFor="address">Address</label>
                 <input id="address" name="address" className="form-control" value={form.address} onChange={change} />
@@ -354,13 +379,14 @@ export default function Members() {
         <div className="table-responsive">
           <table className="table align-middle mb-0">
             <thead>
-              <tr><th>No.</th><th>Name</th><th>Phone</th><th>Joined</th><th>Status</th><th></th></tr>
+              <tr><th>No.</th><th>Name</th><th>Group</th><th>Phone</th><th>Joined</th><th>Status</th><th></th></tr>
             </thead>
             <tbody>
               {rows.map((m) => (
                 <tr key={m.member_id}>
                   <td>{m.member_number}</td>
                   <td>{m.full_name}</td>
+                  <td>{m.member_groups?.name || '—'}</td>
                   <td>{m.phone || '—'}</td>
                   <td>{formatDate(m.date_joined)}</td>
                   <td><span className={'badge ' + (m.status === 'Inactive' ? 'text-bg-secondary' : 'text-bg-success')}>{m.status}</span></td>
@@ -374,7 +400,7 @@ export default function Members() {
                 </tr>
               ))}
               {rows.length === 0 && !loadError && (
-                <tr><td colSpan="6" className="text-center text-muted py-4">
+                <tr><td colSpan="7" className="text-center text-muted py-4">
                   {query ? 'No members match your search.' : 'No members yet. Select Add member to create the first one.'}
                 </td></tr>
               )}
