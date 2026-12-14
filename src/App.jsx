@@ -10,7 +10,7 @@ import Members from './pages/Members'
 import Tithes from './pages/Tithes'
 import Groups from './pages/Groups'
 import Admin from './pages/Admin'
-import View from './pages/view'
+import View from './pages/View'
 import Reports from './pages/Reports'
 
 export default function App() {
@@ -44,14 +44,25 @@ export default function App() {
             </AdminRoute>
           }
         />
-        <Route
-          path="/reports"
-          element={
-            <AdminRoute>
-              <Reports />
-            </AdminRoute>
-          }
-        />
+       {/* Admin only */}
+<Route
+  path="/reports"
+  element={
+    <AdminRoute>
+      <Reports />
+    </AdminRoute>
+  }
+/>
+<Route
+  path="/admin"
+  element={
+    <AdminRoute>
+      <Admin />
+    </AdminRoute>
+  }
+/>
+          
+        
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

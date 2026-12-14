@@ -43,7 +43,7 @@ export default function Login() {
           >
             ✝
           </div>
-          <h1 className="h3 fw-bold mb-1">Church Tithe Management</h1>
+          <h1 className="h3 fw-bold mb-1">Ropolon  Tithe Management System</h1>
           <p className="mb-0" style={{ color: '#C7CBF5' }}>Sign in to continue</p>
         </div>
 
