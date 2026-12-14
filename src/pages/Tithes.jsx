@@ -735,7 +735,7 @@ export default function Tithes() {
                     <td>{hist.people[p.recorded_by] || (p.recorded_by ? 'Unknown user' : '—')}</td>
                     <td className="text-end">
                       {!isVoided && (
-                        <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => openVoid(p)}>
+                        <button type="button" className="btn btn-sm btn-danger" onClick={() => openVoid(p)}>
                           Void
                         </button>
                       )}

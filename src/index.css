@@ -1,1 +1,11 @@
 html, body, #root { min-height: 100%; }
+.void-button {
+  background-color: #dc2626;
+  border: 1px solid #dc2626;
+  color: #fff;
+}
+
+.void-button:hover {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+}

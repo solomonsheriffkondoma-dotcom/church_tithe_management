@@ -39,7 +39,7 @@ export default function Overview() {
     <div style={{ background: '#F5F5FA', minHeight: '100vh' }}>
       <nav className="navbar navbar-dark" style={{ background: '#1E1B4B' }}>
         <div className="container">
-          <Link to="/" className="navbar-brand fw-semibold">Ropolon Tithe Management</Link>
+          <Link to="/" className="navbar-brand fw-semibold">Ropolon Tithe Management System</Link>
           <Link to="/login" className="btn btn-outline-light btn-sm">Staff login</Link>
         </div>
       </nav>
